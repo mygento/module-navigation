@@ -5,6 +5,7 @@ type NavigationMenuItem @doc(description: "Item") {
     name: String! @doc(description: "Item name")
     link: String @doc(description: "Link")
     image: String @doc(description: "Item image")
+    category: CategoryTree @resolver(class: "Mygento\\Navigation\\Model\\Resolver\\MenuItemCategory") @doc(description: "Catalog category linked to this menu item.")
 }
 
 type Query {

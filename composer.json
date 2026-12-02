@@ -13,6 +13,7 @@
     "mygento"
   ],
   "require": {
+    "magento/module-catalog-graph-ql": "100.4.*",
     "mygento/module-base": "~2.4.0",
     "mygento/module-image-common": "~2.4.0"
   },
