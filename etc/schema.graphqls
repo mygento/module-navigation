@@ -1,20 +1,36 @@
-type NavigationMenuItem @doc(description: "Item") {
-    entity_identifier: String @doc(description: "Target Entity ID")
-    entity_type: String! @doc(description: "Entity Type")
-    sort_order: Int! @doc(description: "Item Sort Order")
-    name: String! @doc(description: "Item name")
-    link: String @doc(description: "Link")
-    image: String @doc(description: "Item image")
-    category: CategoryTree @resolver(class: "Mygento\\Navigation\\Model\\Resolver\\MenuItemCategory") @doc(description: "Catalog category linked to this menu item.")
+type Query {
+    navigationMenu(code: String!): NavigationMenu @resolver(class: "Mygento\\Navigation\\Model\\Resolver\\NavigationMenu")
 }
 
-type Query {
-    navigationMenu(
-        code: String!,
-    ): NavigationMenu @resolver(class: "Mygento\\Navigation\\Model\\Resolver\\NavigationMenu")
+interface NavigationMenuItemInterface @typeResolver(class: "Mygento\\Navigation\\Model\\Resolver\\MenuItemType") {
+    entity_identifier: String
+    entity_type: String!
+    sort_order: Int!
+    name: String!
+    link: String
+    image: String
+}
+
+type NavigationMenuItemCategory implements NavigationMenuItemInterface {
+    entity_identifier: String
+    entity_type: String!
+    sort_order: Int!
+    name: String!
+    link: String
+    image: String
+    category: CategoryTree @resolver(class: "Mygento\\Navigation\\Model\\Resolver\\MenuItemCategory")
+}
+
+type NavigationMenuItemDefault implements NavigationMenuItemInterface {
+    entity_identifier: String
+    entity_type: String!
+    sort_order: Int!
+    name: String!
+    link: String
+    image: String
 }
 
 type NavigationMenu {
     code: String!
-    items: [NavigationMenuItem!] @doc(description: "List of items in menu")
+    items: [NavigationMenuItemInterface!]
 }
