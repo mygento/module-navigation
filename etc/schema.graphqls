@@ -12,22 +12,10 @@ interface NavigationMenuItemInterface @typeResolver(class: "Mygento\\Navigation\
 }
 
 type NavigationMenuItemCategory implements NavigationMenuItemInterface {
-    entity_identifier: String
-    entity_type: String!
-    sort_order: Int!
-    name: String!
-    link: String
-    image: String
     category: CategoryTree @resolver(class: "Mygento\\Navigation\\Model\\Resolver\\MenuItemCategory")
 }
 
 type NavigationMenuItemDefault implements NavigationMenuItemInterface {
-    entity_identifier: String
-    entity_type: String!
-    sort_order: Int!
-    name: String!
-    link: String
-    image: String
 }
 
 type NavigationMenu {
