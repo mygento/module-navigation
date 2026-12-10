@@ -31,11 +31,9 @@ class NavigationMenu implements ResolverInterface
     ) {}
 
     /**
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
-     * @param $context
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
+     * @param mixed $context
      * @throws GraphQlNoSuchEntityException
-     * @return array
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
      */
     public function resolve(
         Field $field,
@@ -43,35 +41,68 @@ class NavigationMenu implements ResolverInterface
         ResolveInfo $info,
         ?array $value = null,
         ?array $args = null,
-    ) {
+    ): array {
         $code = $args['code'] ?? null;
-
-        $items = [];
 
         try {
             $menu = $this->repo->getByCode($code);
         } catch (LocalizedException) {
-            throw new GraphQlNoSuchEntityException(__('Navigation menu "%1" not found or disabled', $code));
+            throw new GraphQlNoSuchEntityException(
+                __('Navigation menu "%1" not found or disabled', $code),
+            );
         }
-        $storeId = (int) $context->getExtensionAttributes()->getStore()->getId();
+
+        $storeId = (int) $context->getExtensionAttributes()
+            ->getStore()
+            ->getId();
+
         $collection = $this->factory->create();
         $collection->addFieldToFilter('menu', $menu->getId());
         $collection->addFieldToFilter('is_active', 1);
         $collection->addFilter('store_id', $storeId);
         $collection->setOrder('sort_order', 'ASC');
 
+        $items = [];
         $idsByType = [];
+
         /** @var ItemInterface $item */
         foreach ($collection as $item) {
+            $items[] = $item;
+
             $type = $item->getEntityType();
-            $identifier = $item->getEntityIdentifier() ?? null;
+            $identifier = $item->getEntityIdentifier();
+
             if (!$type || !$identifier) {
                 continue;
             }
+
             $idsByType[$type][] = (string) $identifier;
         }
 
+        $resolved = $this->resolveEntities($idsByType, $storeId);
+
+        $result = [];
+
+        foreach ($items as $item) {
+            $result[] = $this->getEntity($item, $resolved);
+        }
+
+        return [
+            'code' => $code,
+            'items' => $result,
+        ];
+    }
+
+    /**
+     * @param array<string, string[]> $idsByType
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    private function resolveEntities(
+        array $idsByType,
+        int $storeId,
+    ): array {
         $resolved = [];
+
         foreach ($idsByType as $type => $ids) {
             $resolver = $this->poolResolver->get($type);
 
@@ -80,46 +111,56 @@ class NavigationMenu implements ResolverInterface
             }
 
             $resolved[$type] = $resolver->resolveData(
-                array_unique($ids),
+                array_values(array_unique($ids)),
                 $storeId,
             );
         }
 
-        /** @var ItemInterface $item */
-        foreach ($collection as $item) {
-            $items[] = $this->getEntity($item, $resolved);
-        }
-
-        return [
-            'code' => $code,
-            'items' => $items,
-        ];
+        return $resolved;
     }
 
-    private function getEntity(ItemInterface $item, array $resolved = []): array
-    {
+    /**
+     * @param array<string, array<string, array<string, mixed>>> $resolved
+     */
+    private function getEntity(
+        ItemInterface $item,
+        array $resolved,
+    ): array {
+        $type = $item->getEntityType();
+        $identifier = $item->getEntityIdentifier();
+
         $entity = [
-            'entity_identifier' => $item->getEntityIdentifier(),
-            'entity_type' => $item->getEntityType(),
+            'entity_identifier' => $identifier,
+            'entity_type' => $type,
             'sort_order' => (int) $item->getSortOrder(),
             'name' => $item->getName(),
-            'link' => $item->getEntityIdentifier(),
+            'link' => null,
             'image' => $item->getImage()
-                ? $this->fileInfo->getMediaUrl('mygentonav/item/' . $item->getImage())
+                ? $this->fileInfo->getMediaUrl(
+                    'mygentonav/item/' . $item->getImage(),
+                )
                 : null,
         ];
 
-        if ($item->getEntityIdentifier() && isset($resolved[$item->getEntityType()])) {
-            $resolvedEntity = $resolved[$item->getEntityType()][$item->getEntityIdentifier()] ?? null;
-
-            if ($resolvedEntity) {
-                $entity = array_merge($entity, $resolvedEntity);
-
-                $entity['link'] = isset($resolvedEntity['url'])
-                    ? '/' . $resolvedEntity['url']
-                    : null;
-            }
+        if (!$identifier || !isset($resolved[$type])) {
+            return $entity;
         }
+
+        $resolvedEntity = $resolved[$type][$identifier] ?? null;
+
+        if (!$resolvedEntity) {
+            $entity['entity_identifier'] = null;
+
+            return $entity;
+        }
+
+        $entity = array_merge($entity, $resolvedEntity);
+
+        $url = $resolvedEntity['url'] ?? null;
+
+        $entity['link'] = $url !== null && $url !== ''
+            ? '/' . ltrim($url, '/')
+            : null;
 
         return $entity;
     }
