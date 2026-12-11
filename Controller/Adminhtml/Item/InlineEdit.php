@@ -48,7 +48,11 @@ class InlineEdit extends Item
         foreach (array_keys($postItems) as $id) {
             try {
                 $entity = $this->repository->getById($id);
-                $entity->setData(array_merge($entity->getData(), $postItems[$id]));
+                $itemData = $postItems[$id];
+                if (isset($itemData['name']) && $itemData['name'] === '') {
+                    $itemData['name'] = null;
+                }
+                $entity->setData(array_merge($entity->getData(), $itemData));
                 $this->repository->save($entity);
             } catch (NoSuchEntityException $e) {
                 $messages[] = $id . ' -> ' . __('Not found')->render();
