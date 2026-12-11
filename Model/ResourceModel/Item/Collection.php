@@ -18,6 +18,7 @@ use Magento\Framework\Model\ResourceModel\Db\Collection\AbstractCollection;
 use Mygento\Navigation\Api\Data\ItemInterface;
 use Mygento\Navigation\Model\Item;
 use Mygento\Navigation\Model\ResourceModel\Item as ItemResource;
+use Mygento\Navigation\Model\ResourceModel\Menu;
 use Psr\Log\LoggerInterface;
 
 class Collection extends AbstractCollection
@@ -47,9 +48,20 @@ class Collection extends AbstractCollection
         );
     }
 
-    /**
-     * Define resource model
-     */
+    public function fetchItemsWithPositionByMenu(int $menuId): self
+    {
+        $this->getSelect()->join(
+            ['menu_items' => $this->getTable(Menu::TABLE_ITEMS_NAME)],
+            'main_table.' . ItemResource::TABLE_PRIMARY_KEY . ' = menu_items.item_id',
+            ['sort_order'],
+        );
+        $this->addFieldToFilter('menu_items.menu_id', $menuId);
+        $this->setOrder('menu_items.sort_order', self::SORT_ORDER_ASC);
+        $this->setOrder('main_table.' . ItemResource::TABLE_PRIMARY_KEY, self::SORT_ORDER_ASC);
+
+        return $this;
+    }
+
     protected function _construct()
     {
         $this->_init(
@@ -83,7 +95,7 @@ class Collection extends AbstractCollection
         }
 
         foreach ($this as $item) {
-            $item->setData('store_id', $stores[$item->getId()]);
+            $item->setData('store_id', $stores[$item->getId()] ?? []);
         }
 
         return parent::_afterLoad();

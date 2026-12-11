@@ -13,6 +13,43 @@ Mygento:
             type: varchar
             nullable: false
             comment: 'Code'
+      MenuItems:
+        gui: false
+        tablename: mygento_navigation_menu_items
+        comment: 'Navigation Menu Items Table'
+        columns:
+          menu_id:
+            type: int
+            pk: true
+            identity: false
+            unsigned: true
+            nullable: false
+            comment: 'Menu ID'
+          item_id:
+            type: int
+            pk: true
+            identity: false
+            unsigned: true
+            nullable: false
+            comment: 'Item ID'
+          sort_order:
+            type: smallint
+            nullable: false
+            identity: false
+            unsigned: true
+            default: 0
+            comment: 'Sort Order'
+        fk:
+          FK_NAVIGATION_MENU_ITEMS_MENU_ID:
+            column: 'menu_id'
+            referenceTable: 'mygento_navigation_menu'
+            referenceColumn: 'entity_id'
+            onDelete: 'CASCADE'
+          FK_NAVIGATION_MENU_ITEMS_ITEM_ID:
+            column: 'item_id'
+            referenceTable: 'mygento_navigation_item'
+            referenceColumn: 'entity_id'
+            onDelete: 'CASCADE'
       Item:
         per_store: true
         graphql: true
@@ -23,16 +60,11 @@ Mygento:
             identity: true
             unsigned: true
             comment: 'Entity ID'
-          menu:
-            type: int
-            unsigned: true
-            comment: 'Menu ID'
-            source: 'Mygento\Navigation\Model\Source\Menu'
           is_active:
             type: boolean
           name:
             type: varchar
-            nullable: false
+            nullable: true
             comment: 'Name'
           entity_type:
             type: varchar
@@ -50,9 +82,7 @@ Mygento:
             type: varchar
             nullable: true
             comment: 'Image'
-          sort_order:
-            type: smallint
-            nullable: false
-            comment: 'Link Sort Order'
-            unsigned: true
-            default: 0
+        indexes:
+          MYGENTO_NAVIGATION_ITEM_NAME:
+            type: fulltext
+            columns: ['name']
