@@ -134,7 +134,7 @@ class NavigationMenu implements ResolverInterface
             'entity_type' => $type,
             'sort_order' => (int) $item->getSortOrder(),
             'name' => $item->getName(),
-            'link' => null,
+            'link' => $item->getEntityIdentifier(),
             'image' => $item->getImage()
                 ? $this->fileInfo->getMediaUrl(
                     'mygentonav/item/' . $item->getImage(),
@@ -145,6 +145,7 @@ class NavigationMenu implements ResolverInterface
         if (!$identifier || !isset($resolved[$type])) {
             return $entity;
         }
+        $entity['link'] = null;
 
         $resolvedEntity = $resolved[$type][$identifier] ?? null;
 
