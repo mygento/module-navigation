@@ -128,6 +128,7 @@ class NavigationMenu implements ResolverInterface
         $type = $item->getEntityType();
         $identifier = $item->getEntityIdentifier();
 
+        $customName = $item->getName();
         $entity = [
             'entity_identifier' => $identifier,
             'entity_type' => $type,
@@ -154,6 +155,9 @@ class NavigationMenu implements ResolverInterface
         }
 
         $entity = array_merge($entity, $resolvedEntity);
+        if (!empty($customName)) {
+            $entity['name'] = $customName;
+        }
 
         $url = $resolvedEntity['url'] ?? null;
 

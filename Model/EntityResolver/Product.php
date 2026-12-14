@@ -60,12 +60,14 @@ class Product implements EntityResolverInterface
         $collection = $this->getCollection($ids);
         $urls = $this->resolveUrl($ids, $storeId);
         $collection->addAttributeToFilter('status', Status::STATUS_ENABLED);
+        $collection->setStoreId($storeId);
         /** @var ProductInterface $product */
         foreach ($collection as $product) {
             $id = (string) $product->getId();
             $result[$id] = [
                 'url' => $urls[$id] ?? null,
                 'entity_identifier' => $product->getSku(),
+                'name' => $product->getName(),
             ];
         }
 
