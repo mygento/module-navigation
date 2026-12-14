@@ -34,22 +34,6 @@ class Item extends AbstractModel implements ItemInterface
     }
 
     /**
-     * Get menu
-     */
-    public function getMenu(): ?int
-    {
-        return $this->getData(self::MENU);
-    }
-
-    /**
-     * Set menu
-     */
-    public function setMenu(?int $menu): self
-    {
-        return $this->setData(self::MENU, $menu);
-    }
-
-    /**
      * Is active
      */
     public function isActive(): bool
@@ -68,7 +52,7 @@ class Item extends AbstractModel implements ItemInterface
     /**
      * Get name
      */
-    public function getName(): string
+    public function getName(): ?string
     {
         return $this->getData(self::NAME);
     }
@@ -76,7 +60,7 @@ class Item extends AbstractModel implements ItemInterface
     /**
      * Set name
      */
-    public function setName(string $name): self
+    public function setName(?string $name): self
     {
         return $this->setData(self::NAME, $name);
     }
@@ -127,22 +111,6 @@ class Item extends AbstractModel implements ItemInterface
     public function setImage(?string $image): self
     {
         return $this->setData(self::IMAGE, $image);
-    }
-
-    /**
-     * Get sort order
-     */
-    public function getSortOrder(): int
-    {
-        return $this->getData(self::SORT_ORDER);
-    }
-
-    /**
-     * Set sort order
-     */
-    public function setSortOrder(int $sortOrder): self
-    {
-        return $this->setData(self::SORT_ORDER, $sortOrder);
     }
 
     /**

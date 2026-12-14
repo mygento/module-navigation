@@ -6,7 +6,7 @@ interface NavigationMenuItemInterface @typeResolver(class: "Mygento\\Navigation\
     entity_identifier: String
     entity_type: String!
     sort_order: Int!
-    name: String!
+    name: String
     link: String
     image: String
 }

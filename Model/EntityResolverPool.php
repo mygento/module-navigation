@@ -42,4 +42,19 @@ class EntityResolverPool
     {
         return array_keys($this->resolvers);
     }
+
+    public function resolveNames(array $idsByType): array
+    {
+        $names = [];
+        foreach ($idsByType as $type => $ids) {
+            $resolver = $this->get($type);
+            if (!$resolver) {
+                continue;
+            }
+
+            $names[$type] = $resolver->resolveName(array_values(array_unique($ids)));
+        }
+
+        return $names;
+    }
 }

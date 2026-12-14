@@ -112,21 +112,6 @@
                 <sorting>asc</sorting>
             </settings>
         </column>
-        <column name="menu" component="Magento_Ui/js/grid/columns/select">
-            <settings>
-                <filter>select</filter>
-                <dataType>select</dataType>
-                <editor>
-                    <editorType>select</editorType>
-                    <validation>
-                        <rule name="validate-integer" xsi:type="boolean">true</rule>
-                        <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
-                    </validation>
-                </editor>
-                <label translate="true">Menu</label>
-                <options class="Mygento\Navigation\Model\Source\Menu"/>
-            </settings>
-        </column>
         <column name="is_active" component="Magento_Ui/js/grid/columns/select">
             <settings>
                 <filter>select</filter>
@@ -144,9 +129,6 @@
                 <dataType>text</dataType>
                 <editor>
                     <editorType>text</editorType>
-                    <validation>
-                        <rule name="required-entry" xsi:type="boolean">true</rule>
-                    </validation>
                 </editor>
                 <label translate="true">Name</label>
             </settings>
@@ -170,21 +152,6 @@
                 <sortable>false</sortable>
                 <label translate="true">Image</label>
                 <hasPreview>1</hasPreview>
-            </settings>
-        </column>
-        <column name="sort_order">
-            <settings>
-                <filter>textRange</filter>
-                <dataType>text</dataType>
-                <editor>
-                    <editorType>text</editorType>
-                    <validation>
-                        <rule name="validate-integer" xsi:type="boolean">true</rule>
-                        <rule name="validate-zero-or-greater" xsi:type="boolean">true</rule>
-                        <rule name="required-entry" xsi:type="boolean">true</rule>
-                    </validation>
-                </editor>
-                <label translate="true">Sort Order</label>
             </settings>
         </column>
         <column name="store_id" class="Magento\Store\Ui\Component\Listing\Column\Store">

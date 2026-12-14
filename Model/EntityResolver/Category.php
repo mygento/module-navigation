@@ -58,6 +58,7 @@ class Category implements EntityResolverInterface
         $result = [];
         $urls = $this->resolveUrl($ids, $storeId);
         $collection = $this->getCollection($ids);
+        $collection->setStoreId($storeId);
         $collection->addFieldToFilter(
             CategoryInterface::KEY_IS_ACTIVE,
             1,
@@ -68,6 +69,7 @@ class Category implements EntityResolverInterface
             $result[$id] = [
                 'url' => $urls[$id] ?? null,
                 'entity_identifier' => $this->uidEncoder->encode($category->getId()),
+                'name' => $category->getName(),
             ];
         }
 

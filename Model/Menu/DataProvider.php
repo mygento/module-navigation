@@ -11,20 +11,27 @@ namespace Mygento\Navigation\Model\Menu;
 use Magento\Framework\App\Request\DataPersistorInterface;
 use Magento\Ui\DataProvider\Modifier\PoolInterface;
 use Magento\Ui\DataProvider\ModifierPoolDataProvider;
-use Mygento\Navigation\Model\ResourceModel\Menu\Collection;
-use Mygento\Navigation\Model\ResourceModel\Menu\CollectionFactory;
+use Mygento\Navigation\Model\EntityResolverPool;
+use Mygento\Navigation\Model\Item as ItemModel;
+use Mygento\Navigation\Model\ResourceModel\Item;
+use Mygento\Navigation\Model\ResourceModel\Menu;
 
 class DataProvider extends ModifierPoolDataProvider
 {
-    /** @var Collection */
+    /** @var Menu\Collection */
     protected $collection;
 
     private DataPersistorInterface $dataPersistor;
     private array $loadedData = [];
 
+    /**
+     * @SuppressWarnings(PHPMD.ExcessiveParameterList)
+     */
     public function __construct(
-        CollectionFactory $collectionFactory,
+        Menu\CollectionFactory $collectionFactory,
         DataPersistorInterface $dataPersistor,
+        private Item\CollectionFactory $itemCollectionFactory,
+        private EntityResolverPool $entityResolverPool,
         string $name,
         string $primaryFieldName,
         string $requestFieldName,
@@ -45,7 +52,10 @@ class DataProvider extends ModifierPoolDataProvider
         }
         $items = $this->collection->getItems();
         foreach ($items as $model) {
-            $this->loadedData[$model->getId()] = $model->getData();
+            $data = $model->getData();
+            $menuId = (int) $model->getId();
+            $data[Menu::MENU_ITEMS] = $menuId ? $this->prepareMenuItems($menuId) : [];
+            $this->loadedData[$model->getId()] = $data;
         }
         $data = $this->dataPersistor->get('navigation_menu');
         if (!empty($data)) {
@@ -56,5 +66,50 @@ class DataProvider extends ModifierPoolDataProvider
         }
 
         return $this->loadedData;
+    }
+
+    private function prepareMenuItems(int $menuId): array
+    {
+        $collection = $this->itemCollectionFactory->create();
+        $collection->fetchItemsWithPositionByMenu($menuId);
+
+        $entityNames = $this->entityResolverPool->resolveNames($this->collectIdsByType($collection));
+        $menuItems = [];
+
+        /** @var ItemModel $item */
+        foreach ($collection as $item) {
+            $type = $item->getEntityType();
+            $identifier = $item->getEntityIdentifier();
+            $entityName = $type && $identifier !== null && $identifier !== ''
+                ? ($entityNames[$type][$identifier] ?? null)
+                : null;
+
+            $menuItems[] = [
+                'entity_id' => (string) $item->getId(),
+                'is_active' => $item->isActive(),
+                'name' => $item->getName(),
+                'entity_type' => $type,
+                'entity_name' => $entityName,
+                'position' => (int) $item->getData('sort_order'),
+            ];
+        }
+
+        return $menuItems;
+    }
+
+    private function collectIdsByType(Item\Collection $collection): array
+    {
+        $idsByType = [];
+        /** @var ItemModel $item */
+        foreach ($collection as $item) {
+            $type = $item->getEntityType();
+            $identifier = $item->getEntityIdentifier();
+            if (!$type || $identifier === null || $identifier === '') {
+                continue;
+            }
+            $idsByType[$type][] = $identifier;
+        }
+
+        return $idsByType;
     }
 }

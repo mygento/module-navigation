@@ -15,10 +15,10 @@ use Magento\Framework\GraphQl\Config\Element\Field;
 use Magento\Framework\GraphQl\Exception\GraphQlNoSuchEntityException;
 use Magento\Framework\GraphQl\Query\ResolverInterface;
 use Magento\Framework\GraphQl\Schema\Type\ResolveInfo;
-use Mygento\Navigation\Api\Data\ItemInterface;
 use Mygento\Navigation\Api\MenuRepositoryInterface;
 use Mygento\Navigation\Model\EntityResolverPool;
 use Mygento\Navigation\Model\FileInfo;
+use Mygento\Navigation\Model\Item;
 use Mygento\Navigation\Model\ResourceModel\Item\CollectionFactory;
 
 class NavigationMenu implements ResolverInterface
@@ -57,15 +57,14 @@ class NavigationMenu implements ResolverInterface
             ->getId();
 
         $collection = $this->factory->create();
-        $collection->addFieldToFilter('menu', $menu->getId());
+        $collection->fetchItemsWithPositionByMenu((int) $menu->getId());
         $collection->addFieldToFilter('is_active', 1);
         $collection->addFilter('store_id', $storeId);
-        $collection->setOrder('sort_order', 'ASC');
 
         $items = [];
         $idsByType = [];
 
-        /** @var ItemInterface $item */
+        /** @var Item $item */
         foreach ($collection as $item) {
             $items[] = $item;
 
@@ -123,21 +122,22 @@ class NavigationMenu implements ResolverInterface
      * @param array<string, array<string, array<string, mixed>>> $resolved
      */
     private function getEntity(
-        ItemInterface $item,
+        Item $item,
         array $resolved,
     ): array {
         $type = $item->getEntityType();
         $identifier = $item->getEntityIdentifier();
 
+        $customName = $item->getName();
         $entity = [
             'entity_identifier' => $identifier,
             'entity_type' => $type,
-            'sort_order' => (int) $item->getSortOrder(),
+            'sort_order' => (int) $item->getData('sort_order'),
             'name' => $item->getName(),
             'link' => $item->getEntityIdentifier(),
             'image' => $item->getImage()
                 ? $this->fileInfo->getMediaUrl(
-                    'mygentonav/item/' . $item->getImage(),
+                    FileInfo::ITEM_IMAGE_DIR . $item->getImage(),
                 )
                 : null,
         ];
@@ -156,6 +156,9 @@ class NavigationMenu implements ResolverInterface
         }
 
         $entity = array_merge($entity, $resolvedEntity);
+        if (!empty($customName)) {
+            $entity['name'] = $customName;
+        }
 
         $url = $resolvedEntity['url'] ?? null;
 

@@ -61,6 +61,7 @@ class Page implements EntityResolverInterface
             $result[$id] = [
                 'url' => $urls[$id] ?? null,
                 'entity_identifier' => $page->getIdentifier(),
+                'name' => $page->getTitle(),
             ];
         }
 

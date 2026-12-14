@@ -18,6 +18,8 @@ use Magento\Store\Model\StoreManagerInterface;
 
 class FileInfo
 {
+    public const ITEM_IMAGE_DIR = 'mygentonav/item/';
+
     private ?WriteInterface $mediaDirectory = null;
 
     public function __construct(

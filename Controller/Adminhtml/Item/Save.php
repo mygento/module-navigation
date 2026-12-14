@@ -61,17 +61,15 @@ class Save extends Item
                 }
             }
         }
-        if (empty($data['entity_id'])) {
-            $data['entity_id'] = null;
-        }
-        $entity->setData($data);
-        $entity->setImage($this->processImage($data, 'image') ?? '');
+        $normalizedData = $this->normalizeData($data);
+        $entity->setData($normalizedData);
+        $entity->setImage($this->processImage($normalizedData, 'image') ?? '');
 
-        if (empty($data['entity_identifier'])) {
+        if (empty($normalizedData['entity_identifier'])) {
             $this->messageManager->addErrorMessage(
                 __('The Entity Identifier is required. Please assign an entity.')->render(),
             );
-            $this->dataPersistor->set('navigation_item', $data);
+            $this->dataPersistor->set('navigation_item', $normalizedData);
 
             return $resultRedirect->setPath('*/*/edit', ['id' => $entity->getId()]);
         }
@@ -95,9 +93,22 @@ class Save extends Item
                 __('Something went wrong while saving the Item')->render(),
             );
         }
-        $this->dataPersistor->set('navigation_item', $data);
+        $this->dataPersistor->set('navigation_item', $normalizedData);
 
         return $resultRedirect->setPath('*/*/edit', ['id' => $this->getRequest()->getParam('id')]);
+    }
+
+    private function normalizeData(array $postData): array
+    {
+        $normalized = $postData;
+        if (empty($normalized['entity_id'])) {
+            $normalized['entity_id'] = null;
+        }
+        if (isset($normalized['name']) && $normalized['name'] === '') {
+            $normalized['name'] = null;
+        }
+
+        return $normalized;
     }
 
     private function processImage(array $data, string $key): ?string

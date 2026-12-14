@@ -15,12 +15,27 @@
             "entity_slug": true,
             "entity_identifier": true,
             "sort_order": true
+        },
+        "index": {
+            "MYGENTO_NAVIGATION_ITEM_NAME": true
         }
     },
     "mygento_navigation_item_store": {
         "column": {
             "entity_id": true,
             "store_id": true
+        }
+    },
+    "mygento_navigation_menu_items": {
+        "column": {
+            "menu_id": true,
+            "item_id": true,
+            "sort_order": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_86C98C6B9579461233C9B48D8FC2BD27": true,
+            "FK_7248FF4C71AB061ABD45C004FC8E06BD": true
         }
     }
 }

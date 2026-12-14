@@ -42,6 +42,7 @@ class Block implements EntityResolverInterface
     }
 
     /**
+     * @SuppressWarnings("PHPMD.UnusedFormalParameter")
      * @param string[] $ids
      * @return array<string, array{url: string|null, entity_identifier: string}>
      */
@@ -58,6 +59,7 @@ class Block implements EntityResolverInterface
             $result[(string) $block->getId()] = [
                 'url' => null,
                 'entity_identifier' => $block->getIdentifier(),
+                'name' => $block->getTitle(),
             ];
         }
 

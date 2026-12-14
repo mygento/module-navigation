@@ -52,6 +52,10 @@
     <type name="Magento\Framework\EntityManager\MetadataPool">
         <arguments>
             <argument name="metadata" xsi:type="array">
+                <item name="Mygento\Navigation\Api\Data\MenuInterface" xsi:type="array">
+                    <item name="entityTableName" xsi:type="string">mygento_navigation_menu</item>
+                    <item name="identifierField" xsi:type="string">entity_id</item>
+                </item>
                 <item name="Mygento\Navigation\Api\Data\ItemInterface" xsi:type="array">
                     <item name="entityTableName" xsi:type="string">mygento_navigation_item</item>
                     <item name="identifierField" xsi:type="string">entity_id</item>
@@ -62,6 +66,17 @@
     <type name="Magento\Framework\EntityManager\Operation\ExtensionPool">
         <arguments>
             <argument name="extensionActions" xsi:type="array">
+                <item name="Mygento\Navigation\Api\Data\MenuInterface" xsi:type="array">
+                    <item name="read" xsi:type="array">
+                        <item name="itemsReader" xsi:type="string">Mygento\Navigation\Model\ResourceModel\Menu\Relation\Items\ReadHandler</item>
+                    </item>
+                    <item name="create" xsi:type="array">
+                        <item name="itemsCreator" xsi:type="string">Mygento\Navigation\Model\ResourceModel\Menu\Relation\Items\SaveHandler</item>
+                    </item>
+                    <item name="update" xsi:type="array">
+                        <item name="itemsUpdater" xsi:type="string">Mygento\Navigation\Model\ResourceModel\Menu\Relation\Items\SaveHandler</item>
+                    </item>
+                </item>
                 <item name="Mygento\Navigation\Api\Data\ItemInterface" xsi:type="array">
                     <item name="read" xsi:type="array">
                         <item name="storeReader" xsi:type="string">Mygento\Navigation\Model\ResourceModel\Item\Relation\Store\ReadHandler</item>
@@ -79,6 +94,7 @@
     <type name="Magento\Framework\EntityManager\HydratorPool">
         <arguments>
             <argument name="hydrators" xsi:type="array">
+                <item name="Mygento\Navigation\Api\Data\MenuInterface" xsi:type="string">Magento\Framework\EntityManager\AbstractModelHydrator</item>
                 <item name="Mygento\Navigation\Api\Data\ItemInterface" xsi:type="string">Magento\Framework\EntityManager\AbstractModelHydrator</item>
             </argument>
         </arguments>
