@@ -130,7 +130,7 @@ class NavigationMenu implements ResolverInterface
 
         $customName = $item->getName();
         $customImage = $item->getImage()
-                ? $this->fileInfo->getMediaUrl(
+                ? $this->fileInfo->getUrl(
                     FileInfo::ITEM_IMAGE_DIR . $item->getImage(),
                 )
                 : null;
