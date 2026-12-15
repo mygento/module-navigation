@@ -129,17 +129,18 @@ class NavigationMenu implements ResolverInterface
         $identifier = $item->getEntityIdentifier();
 
         $customName = $item->getName();
+        $customImage = $item->getImage()
+                ? $this->fileInfo->getMediaUrl(
+                    FileInfo::ITEM_IMAGE_DIR . $item->getImage(),
+                )
+                : null;
         $entity = [
             'entity_identifier' => $identifier,
             'entity_type' => $type,
             'sort_order' => (int) $item->getData('sort_order'),
-            'name' => $item->getName(),
+            'name' => $customName,
             'link' => $item->getEntityIdentifier(),
-            'image' => $item->getImage()
-                ? $this->fileInfo->getUrl(
-                    FileInfo::ITEM_IMAGE_DIR . $item->getImage(),
-                )
-                : null,
+            'image' => $customImage,
         ];
 
         if (!$identifier || !isset($resolved[$type])) {
@@ -155,10 +156,12 @@ class NavigationMenu implements ResolverInterface
             return $entity;
         }
 
-        $resolvedEntity['image'] = $entity['image'] ?? $resolvedEntity['image'] ?? null;
         $entity = array_merge($entity, $resolvedEntity);
         if (!empty($customName)) {
             $entity['name'] = $customName;
+        }
+        if (!empty($customImage)) {
+            $entity['image'] = $customImage;
         }
 
         $url = $resolvedEntity['url'] ?? null;
